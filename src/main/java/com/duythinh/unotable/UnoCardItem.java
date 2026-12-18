@@ -1,45 +1,44 @@
 package com.duythinh.unotable;
 
 import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class UnoCardItem extends Item {
+	public static final String NBT_COLOR = "UnoColor";
 	public static final String NBT_VALUE = "UnoValue";
 	public static final String NBT_CHOSEN_COLOR = "ChosenColor";
-	private static final String[] COLOR_ORDER = {"red", "yellow", "green", "blue"};
+	public static final String NBT_CMD = "CustomModelData";
 
-	private final String cardColor;
-
-	public UnoCardItem(String cardColor, Settings settings) {
+	public UnoCardItem(Settings settings) {
 		super(settings);
-		this.cardColor = cardColor;
 	}
 
-	public String getCardColor() {
-		return cardColor;
-	}
-
-	public static ItemStack createCard(Item item, String value, @Nullable String chosenColor) {
-		ItemStack stack = new ItemStack(item);
+	public static ItemStack createCard(String color, String value, @Nullable String chosenColor) {
+		ItemStack stack = new ItemStack(UnoTableMod.UNO_CARD);
 		NbtCompound nbt = stack.getOrCreateNbt();
+		nbt.putString(NBT_COLOR, color);
 		nbt.putString(NBT_VALUE, value);
-		if (chosenColor != null) {
+		if (chosenColor != null && !chosenColor.isEmpty()) {
 			nbt.putString(NBT_CHOSEN_COLOR, chosenColor);
 		}
+		nbt.putInt(NBT_CMD, getModelData(color, value, chosenColor));
 		return stack;
+	}
+
+	public static String getCardColor(ItemStack stack) {
+		NbtCompound nbt = stack.getNbt();
+		if (nbt != null && nbt.contains(NBT_COLOR)) {
+			return nbt.getString(NBT_COLOR);
+		}
+		return "red";
 	}
 
 	public static String getValue(ItemStack stack) {
@@ -47,24 +46,61 @@ public class UnoCardItem extends Item {
 		if (nbt != null && nbt.contains(NBT_VALUE)) {
 			return nbt.getString(NBT_VALUE);
 		}
-		if (stack.getItem() instanceof UnoCardItem card && "wild".equals(card.getCardColor())) {
-			return "wild";
-		}
 		return "0";
 	}
 
 	public static String getEffectiveColor(ItemStack stack) {
-		if (!(stack.getItem() instanceof UnoCardItem card)) {
-			return "red";
-		}
-		if ("wild".equals(card.getCardColor())) {
+		String color = getCardColor(stack);
+		if ("wild".equals(color)) {
 			NbtCompound nbt = stack.getNbt();
 			if (nbt != null && nbt.contains(NBT_CHOSEN_COLOR)) {
 				return nbt.getString(NBT_CHOSEN_COLOR);
 			}
-			return "red";
+			return "";
 		}
-		return card.getCardColor();
+		return color;
+	}
+
+	public static int getModelData(String color, String value, @Nullable String chosenColor) {
+		if ("wild".equals(color)) {
+			boolean isDraw4 = "draw4".equals(value);
+			if (chosenColor == null || chosenColor.isEmpty()) {
+				return isDraw4 ? 7 : 2;
+			}
+			return switch (chosenColor) {
+				case "yellow" -> isDraw4 ? 8 : 3;
+				case "red" -> isDraw4 ? 9 : 4;
+				case "blue" -> isDraw4 ? 10 : 5;
+				case "green" -> isDraw4 ? 11 : 6;
+				default -> isDraw4 ? 7 : 2;
+			};
+		}
+
+		int baseOffset = switch (color) {
+			case "yellow" -> 12;
+			case "red" -> 25;
+			case "blue" -> 38;
+			case "green" -> 51;
+			default -> 25;
+		};
+
+		int valOffset = switch (value) {
+			case "0" -> 0;
+			case "1" -> 1;
+			case "2" -> 2;
+			case "3" -> 3;
+			case "4" -> 4;
+			case "5" -> 5;
+			case "6" -> 6;
+			case "7" -> 7;
+			case "8" -> 8;
+			case "9" -> 9;
+			case "draw2" -> 10;
+			case "skip" -> 11;
+			case "reverse" -> 12;
+			default -> 0;
+		};
+		return baseOffset + valOffset;
 	}
 
 	public static String formatColorVi(String color) {
@@ -100,50 +136,26 @@ public class UnoCardItem extends Item {
 
 	@Override
 	public Text getName(ItemStack stack) {
+		String color = getCardColor(stack);
 		String val = getValue(stack);
-		if ("wild".equals(cardColor)) {
+		if ("wild".equals(color)) {
 			String chosen = getEffectiveColor(stack);
-			return Text.literal("UNO " + formatValueVi(val))
-					.formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
-					.append(Text.literal(" [" + formatColorVi(chosen) + "]").formatted(getFormatting(chosen)));
-		}
-		return Text.literal("UNO " + formatColorVi(cardColor) + " - " + formatValueVi(val))
-				.formatted(getFormatting(cardColor), Formatting.BOLD);
-	}
-
-	@Override
-	public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-		ItemStack stack = user.getStackInHand(hand);
-		if ("wild".equals(cardColor)) {
-			if (!world.isClient) {
-				String current = getEffectiveColor(stack);
-				int idx = 0;
-				for (int i = 0; i < COLOR_ORDER.length; i++) {
-					if (COLOR_ORDER[i].equals(current)) {
-						idx = (i + 1) % COLOR_ORDER.length;
-						break;
-					}
-				}
-				String next = COLOR_ORDER[idx];
-				stack.getOrCreateNbt().putString(NBT_CHOSEN_COLOR, next);
-				world.playSound(null, user.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.7f, 1.2f);
-				user.sendMessage(
-						Text.literal("Đã chọn màu: ")
-								.formatted(Formatting.WHITE)
-								.append(Text.literal(formatColorVi(next)).formatted(getFormatting(next), Formatting.BOLD)),
-						true
-				);
+			if (!chosen.isEmpty()) {
+				return Text.literal("UNO " + formatValueVi(val))
+						.formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+						.append(Text.literal(" [" + formatColorVi(chosen) + "]").formatted(getFormatting(chosen), Formatting.BOLD));
 			}
-			return TypedActionResult.success(stack, world.isClient());
+			return Text.literal("UNO " + formatValueVi(val)).formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD);
 		}
-		return TypedActionResult.pass(stack);
+		return Text.literal("UNO " + formatColorVi(color) + " - " + formatValueVi(val))
+				.formatted(getFormatting(color), Formatting.BOLD);
 	}
 
 	@Override
 	public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-		tooltip.add(Text.literal("Chuột phải vào Bàn UNO để đánh lá này").formatted(Formatting.GRAY));
-		if ("wild".equals(cardColor)) {
-			tooltip.add(Text.literal("Chuột phải ra ngoài để đổi màu chọn trước").formatted(Formatting.GOLD));
+		tooltip.add(Text.literal("Chuột phải vào Bàn UNO để đánh").formatted(Formatting.GRAY));
+		if ("wild".equals(getCardColor(stack))) {
+			tooltip.add(Text.literal("Sẽ mở bảng chọn màu khi đánh xuống bàn!").formatted(Formatting.GOLD));
 		}
 	}
 }

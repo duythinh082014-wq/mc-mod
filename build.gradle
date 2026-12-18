@@ -20,8 +20,23 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+tasks.register('generateCardModels') {
+	doLast {
+		def texDir = file('src/main/resources/assets/uno-table-mod/textures/item/cards')
+		def outDir = file('build/resources/main/assets/uno-table-mod/models/item/cards')
+		outDir.mkdirs()
+		texDir.listFiles()?.each { f ->
+			if (f.name.endsWith('.png')) {
+				def cardName = f.name.substring(0, f.name.length() - 4)
+				new File(outDir, "${cardName}.json").text = "{\n  \"parent\": \"minecraft:item/generated\",\n  \"textures\": {\n    \"layer0\": \"uno-table-mod:item/cards/${cardName}\"\n  }\n}\n"
+			}
+		}
+	}
+}
+
 processResources {
 	inputs.property "version", project.version
+	dependsOn 'generateCardModels'
 
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version

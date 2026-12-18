@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "uno-table-mod:item/uno_deck"
+    "layer0": "uno-table-mod:item/cards/uno_back"
   }
 }

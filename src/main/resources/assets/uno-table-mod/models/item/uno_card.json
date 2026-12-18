@@ -1,0 +1,386 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "uno-table-mod:item/cards/uno_back"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "uno-table-mod:item/cards/uno_back"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "uno-table-mod:item/cards/wild"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "uno-table-mod:item/cards/wild_yellow"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "uno-table-mod:item/cards/wild_red"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "uno-table-mod:item/cards/wild_blue"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "uno-table-mod:item/cards/wild_green"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "uno-table-mod:item/cards/draw4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "uno-table-mod:item/cards/draw4_yellow"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "uno-table-mod:item/cards/draw4_red"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "uno-table-mod:item/cards/draw4_blue"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "uno-table-mod:item/cards/draw4_green"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "uno-table-mod:item/cards/yellow_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "uno-table-mod:item/cards/yellow_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "uno-table-mod:item/cards/yellow_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "uno-table-mod:item/cards/yellow_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "uno-table-mod:item/cards/yellow_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "uno-table-mod:item/cards/yellow_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "uno-table-mod:item/cards/yellow_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "uno-table-mod:item/cards/yellow_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "uno-table-mod:item/cards/yellow_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "uno-table-mod:item/cards/yellow_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "uno-table-mod:item/cards/yellow_draw2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "uno-table-mod:item/cards/yellow_skip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "uno-table-mod:item/cards/yellow_reverse"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "uno-table-mod:item/cards/red_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "uno-table-mod:item/cards/red_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 27
+      },
+      "model": "uno-table-mod:item/cards/red_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 28
+      },
+      "model": "uno-table-mod:item/cards/red_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 29
+      },
+      "model": "uno-table-mod:item/cards/red_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "uno-table-mod:item/cards/red_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 31
+      },
+      "model": "uno-table-mod:item/cards/red_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 32
+      },
+      "model": "uno-table-mod:item/cards/red_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 33
+      },
+      "model": "uno-table-mod:item/cards/red_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 34
+      },
+      "model": "uno-table-mod:item/cards/red_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 35
+      },
+      "model": "uno-table-mod:item/cards/red_draw2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 36
+      },
+      "model": "uno-table-mod:item/cards/red_skip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 37
+      },
+      "model": "uno-table-mod:item/cards/red_reverse"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 38
+      },
+      "model": "uno-table-mod:item/cards/blue_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 39
+      },
+      "model": "uno-table-mod:item/cards/blue_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 40
+      },
+      "model": "uno-table-mod:item/cards/blue_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 41
+      },
+      "model": "uno-table-mod:item/cards/blue_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42
+      },
+      "model": "uno-table-mod:item/cards/blue_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 43
+      },
+      "model": "uno-table-mod:item/cards/blue_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 44
+      },
+      "model": "uno-table-mod:item/cards/blue_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 45
+      },
+      "model": "uno-table-mod:item/cards/blue_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 46
+      },
+      "model": "uno-table-mod:item/cards/blue_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 47
+      },
+      "model": "uno-table-mod:item/cards/blue_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 48
+      },
+      "model": "uno-table-mod:item/cards/blue_draw2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 49
+      },
+      "model": "uno-table-mod:item/cards/blue_skip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50
+      },
+      "model": "uno-table-mod:item/cards/blue_reverse"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 51
+      },
+      "model": "uno-table-mod:item/cards/green_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 52
+      },
+      "model": "uno-table-mod:item/cards/green_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 53
+      },
+      "model": "uno-table-mod:item/cards/green_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 54
+      },
+      "model": "uno-table-mod:item/cards/green_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 55
+      },
+      "model": "uno-table-mod:item/cards/green_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 56
+      },
+      "model": "uno-table-mod:item/cards/green_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 57
+      },
+      "model": "uno-table-mod:item/cards/green_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 58
+      },
+      "model": "uno-table-mod:item/cards/green_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 59
+      },
+      "model": "uno-table-mod:item/cards/green_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60
+      },
+      "model": "uno-table-mod:item/cards/green_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 61
+      },
+      "model": "uno-table-mod:item/cards/green_draw2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 62
+      },
+      "model": "uno-table-mod:item/cards/green_skip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 63
+      },
+      "model": "uno-table-mod:item/cards/green_reverse"
+    }
+  ]
+}

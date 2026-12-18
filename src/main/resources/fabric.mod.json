@@ -3,7 +3,7 @@
   "id": "uno-table-mod",
   "version": "${version}",
   "name": "UNO Table Mod",
-  "description": "Playable UNO card game with a real UNO table block where cards render flat on the table.",
+  "description": "Big UNO card table with real card textures, Wild Color Picker GUI, and Solo AI Bot with 3 difficulties.",
   "authors": [
     "duythinh"
   ],
