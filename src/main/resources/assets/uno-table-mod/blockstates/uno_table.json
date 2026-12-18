@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "uno-table-mod:block/uno_table"
+    }
+  }
+}

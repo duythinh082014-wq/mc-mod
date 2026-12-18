@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "uno-table-mod",
+  "version": "${version}",
+  "name": "UNO Table Mod",
+  "description": "Playable UNO card game with a real UNO table block where cards render flat on the table.",
+  "authors": [
+    "duythinh"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.duythinh.unotable.UnoTableMod"
+    ],
+    "client": [
+      "com.duythinh.unotable.UnoTableClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

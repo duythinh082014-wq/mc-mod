@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:green_carpet"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "item": "uno-table-mod:uno_table",
+    "count": 1
+  }
+}
