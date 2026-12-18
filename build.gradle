@@ -20,23 +20,32 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+def generatedCardModelsDir = layout.buildDirectory.dir("generated/cardModels")
+
 tasks.register('generateCardModels') {
+	inputs.dir('src/main/resources/assets/uno-table-mod/textures/item/cards')
+	outputs.dir(generatedCardModelsDir)
 	doLast {
 		def texDir = file('src/main/resources/assets/uno-table-mod/textures/item/cards')
-		def outDir = file('build/resources/main/assets/uno-table-mod/models/item/cards')
+		def outDir = generatedCardModelsDir.get().dir("assets/uno-table-mod/models/item/cards").asFile
 		outDir.mkdirs()
 		texDir.listFiles()?.each { f ->
 			if (f.name.endsWith('.png')) {
 				def cardName = f.name.substring(0, f.name.length() - 4)
-				new File(outDir, "${cardName}.json").text = "{\n  \"parent\": \"minecraft:item/generated\",\n  \"textures\": {\n    \"layer0\": \"uno-table-mod:item/cards/${cardName}\"\n  }\n}\n"
+				new File(outDir, "${cardName}.json").setText(
+					"{\n  \"parent\": \"minecraft:item/generated\",\n  \"textures\": {\n    \"layer0\": \"uno-table-mod:item/cards/${cardName}\"\n  }\n}\n",
+					"UTF-8"
+				)
 			}
 		}
 	}
 }
 
+sourceSets.main.resources.srcDir(generatedCardModelsDir)
+
 processResources {
-	inputs.property "version", project.version
 	dependsOn 'generateCardModels'
+	inputs.property "version", project.version
 
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version
