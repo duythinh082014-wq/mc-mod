@@ -20,35 +20,25 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
-def generatedCardModelsDir = layout.buildDirectory.dir("generated/cardModels")
+processResources {
+	inputs.property "version", project.version
+	inputs.dir "src/main/resources/assets/uno-table-mod/textures/item/cards"
 
-tasks.register('generateCardModels') {
-	inputs.dir('src/main/resources/assets/uno-table-mod/textures/item/cards')
-	outputs.dir(generatedCardModelsDir)
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+
 	doLast {
 		def texDir = file('src/main/resources/assets/uno-table-mod/textures/item/cards')
-		def outDir = generatedCardModelsDir.get().dir("assets/uno-table-mod/models/item/cards").asFile
+		def outDir = new File(destinationDir, 'assets/uno-table-mod/models/item/cards')
 		outDir.mkdirs()
 		texDir.listFiles()?.each { f ->
 			if (f.name.endsWith('.png')) {
 				def cardName = f.name.substring(0, f.name.length() - 4)
-				new File(outDir, "${cardName}.json").setText(
-					"{\n  \"parent\": \"minecraft:item/generated\",\n  \"textures\": {\n    \"layer0\": \"uno-table-mod:item/cards/${cardName}\"\n  }\n}\n",
-					"UTF-8"
-				)
+				def jsonFile = new File(outDir, "${cardName}.json")
+				jsonFile.text = "{\n  \"parent\": \"minecraft:item/generated\",\n  \"textures\": {\n    \"layer0\": \"uno-table-mod:item/cards/${cardName}\"\n  }\n}\n"
 			}
 		}
-	}
-}
-
-sourceSets.main.resources.srcDir(generatedCardModelsDir)
-
-processResources {
-	dependsOn 'generateCardModels'
-	inputs.property "version", project.version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
 	}
 }
 
