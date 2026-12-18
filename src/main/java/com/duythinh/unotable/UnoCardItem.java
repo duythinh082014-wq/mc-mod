@@ -35,28 +35,19 @@ public class UnoCardItem extends Item {
 
 	public static String getCardColor(ItemStack stack) {
 		NbtCompound nbt = stack.getNbt();
-		if (nbt != null && nbt.contains(NBT_COLOR)) {
-			return nbt.getString(NBT_COLOR);
-		}
-		return "red";
+		return (nbt != null && nbt.contains(NBT_COLOR)) ? nbt.getString(NBT_COLOR) : "red";
 	}
 
 	public static String getValue(ItemStack stack) {
 		NbtCompound nbt = stack.getNbt();
-		if (nbt != null && nbt.contains(NBT_VALUE)) {
-			return nbt.getString(NBT_VALUE);
-		}
-		return "0";
+		return (nbt != null && nbt.contains(NBT_VALUE)) ? nbt.getString(NBT_VALUE) : "0";
 	}
 
 	public static String getEffectiveColor(ItemStack stack) {
 		String color = getCardColor(stack);
 		if ("wild".equals(color)) {
 			NbtCompound nbt = stack.getNbt();
-			if (nbt != null && nbt.contains(NBT_CHOSEN_COLOR)) {
-				return nbt.getString(NBT_CHOSEN_COLOR);
-			}
-			return "";
+			return (nbt != null && nbt.contains(NBT_CHOSEN_COLOR)) ? nbt.getString(NBT_CHOSEN_COLOR) : "";
 		}
 		return color;
 	}
@@ -64,9 +55,7 @@ public class UnoCardItem extends Item {
 	public static int getModelData(String color, String value, @Nullable String chosenColor) {
 		if ("wild".equals(color)) {
 			boolean isDraw4 = "draw4".equals(value);
-			if (chosenColor == null || chosenColor.isEmpty()) {
-				return isDraw4 ? 7 : 2;
-			}
+			if (chosenColor == null || chosenColor.isEmpty()) return isDraw4 ? 7 : 2;
 			return switch (chosenColor) {
 				case "yellow" -> isDraw4 ? 8 : 3;
 				case "red" -> isDraw4 ? 9 : 4;
@@ -75,7 +64,6 @@ public class UnoCardItem extends Item {
 				default -> isDraw4 ? 7 : 2;
 			};
 		}
-
 		int baseOffset = switch (color) {
 			case "yellow" -> 12;
 			case "red" -> 25;
@@ -83,21 +71,10 @@ public class UnoCardItem extends Item {
 			case "green" -> 51;
 			default -> 25;
 		};
-
 		int valOffset = switch (value) {
-			case "0" -> 0;
-			case "1" -> 1;
-			case "2" -> 2;
-			case "3" -> 3;
-			case "4" -> 4;
-			case "5" -> 5;
-			case "6" -> 6;
-			case "7" -> 7;
-			case "8" -> 8;
-			case "9" -> 9;
-			case "draw2" -> 10;
-			case "skip" -> 11;
-			case "reverse" -> 12;
+			case "0" -> 0; case "1" -> 1; case "2" -> 2; case "3" -> 3; case "4" -> 4;
+			case "5" -> 5; case "6" -> 6; case "7" -> 7; case "8" -> 8; case "9" -> 9;
+			case "draw2" -> 10; case "skip" -> 11; case "reverse" -> 12;
 			default -> 0;
 		};
 		return baseOffset + valOffset;
@@ -132,6 +109,16 @@ public class UnoCardItem extends Item {
 			case "wild" -> "Đổi màu";
 			default -> value;
 		};
+	}
+
+	public static String formatShort(ItemStack stack) {
+		String color = getCardColor(stack);
+		String val = getValue(stack);
+		if ("wild".equals(color)) {
+			String chosen = getEffectiveColor(stack);
+			return formatValueVi(val) + (chosen.isEmpty() ? "" : " [" + formatColorVi(chosen) + "]");
+		}
+		return formatColorVi(color) + " " + formatValueVi(val);
 	}
 
 	@Override

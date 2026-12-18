@@ -35,6 +35,8 @@ public class UnoTableMod implements ModInitializer {
 	public static final Identifier PLAY_WILD_PACKET = new Identifier(MOD_ID, "play_wild");
 	public static final Identifier OPEN_BOT_MENU_PACKET = new Identifier(MOD_ID, "open_bot_menu");
 	public static final Identifier BOT_CONTROL_PACKET = new Identifier(MOD_ID, "bot_control");
+	public static final Identifier OPEN_PROMPT_PACKET = new Identifier(MOD_ID, "open_prompt");
+	public static final Identifier PROMPT_RESPONSE_PACKET = new Identifier(MOD_ID, "prompt_response");
 
 	public static final Block UNO_TABLE = Registry.register(
 			Registries.BLOCK,
@@ -114,7 +116,11 @@ public class UnoTableMod implements ModInitializer {
 				Hand hand = isMainHand ? Hand.MAIN_HAND : Hand.OFF_HAND;
 				ItemStack held = player.getStackInHand(hand);
 				if (!(held.getItem() instanceof UnoCardItem) || !"wild".equals(UnoCardItem.getCardColor(held))) {
-					return;
+					// Fallback: search player inventory for matching wild card (when triggered from prompt GUI)
+					int slot = UnoTableBlock.findPlayableCardSlot(player, table, "wild", "draw4");
+					if (slot == -1) slot = UnoTableBlock.findPlayableCardSlot(player, table, "wild", "wild");
+					if (slot == -1) return;
+					held = player.getInventory().getStack(slot);
 				}
 				String value = UnoCardItem.getValue(held);
 				if (!player.getAbilities().creativeMode) {
@@ -137,16 +143,17 @@ public class UnoTableMod implements ModInitializer {
 				if (difficulty <= 0) {
 					table.clearAll();
 					player.getWorld().playSound(null, pos, SoundEvents.ENTITY_ITEM_FRAME_REMOVE_ITEM, SoundCategory.BLOCKS, 0.9f, 1.0f);
-					UnoTableBlock.broadcastNearby(player.getWorld(), pos,
+					UnoTableBlock.broadcastMajor(player.getWorld(), pos,
 							Text.literal("[UNO] Đã dọn bàn và tắt Bot!").formatted(Formatting.YELLOW));
 					return;
 				}
 				table.startBotMatch(player, difficulty);
 				ItemStack starter = createRandomCard(player.getWorld().random, true);
-				float yaw = (player.getWorld().random.nextFloat() - 0.5f) * 35.0f;
+				float yaw = (player.getWorld().random.nextFloat() - 0.5f) * 30.0f;
 				table.setTopCard(starter, UnoCardItem.getEffectiveColor(starter), yaw);
+				table.setLastAction("Ván mới — Tới lượt bạn!");
 				player.getWorld().playSound(null, pos, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.BLOCKS, 1.0f, 1.1f);
-				// Ensure player has a fresh 7-card hand if they have none
+				// Ensure player has 7 cards when starting a fresh solo match
 				if (UnoTableBlock.countPlayerUnoCards(player) == 0) {
 					for (int i = 0; i < 7; i++) {
 						ItemStack c = createRandomCard(player.getWorld().random, false);
@@ -155,7 +162,7 @@ public class UnoTableMod implements ModInitializer {
 						}
 					}
 				}
-				UnoTableBlock.broadcastNearby(player.getWorld(), pos,
+				UnoTableBlock.broadcastMajor(player.getWorld(), pos,
 						Text.literal("[UNO] Bắt đầu SOLO với Bot (").formatted(Formatting.GOLD)
 								.append(Text.literal(UnoTableBlockEntity.getDifficultyName(difficulty)).formatted(Formatting.AQUA, Formatting.BOLD))
 								.append(Text.literal(")! Lá mở màn: ").formatted(Formatting.GOLD))
@@ -163,25 +170,56 @@ public class UnoTableMod implements ModInitializer {
 				);
 			});
 		});
+
+		// Handle Play-or-Keep / Counter-or-Draw prompt responses from client GUI
+		ServerPlayNetworking.registerGlobalReceiver(PROMPT_RESPONSE_PACKET, (server, player, handler, buf, responseSender) -> {
+			BlockPos pos = buf.readBlockPos();
+			String mode = buf.readString();
+			boolean accept = buf.readBoolean();
+			server.execute(() -> {
+				BlockEntity be = player.getWorld().getBlockEntity(pos);
+				if (!(be instanceof UnoTableBlockEntity table)) {
+					return;
+				}
+				table.handlePromptResponse(player.getWorld(), pos, player, mode, accept);
+			});
+		});
 	}
 
+	/**
+	 * Official 108-card UNO deck distribution:
+	 * Per color (x4): 1x [0], 2x [1-9], 2x [Skip, Reverse, Draw2] = 25 * 4 = 100
+	 * Wilds: 4x [Wild], 4x [Wild Draw4] = 8
+	 * Total = 108 cards
+	 */
 	public static ItemStack createRandomCard(Random random, boolean numbersOnly) {
 		String[] colors = {"red", "yellow", "green", "blue"};
-		if (!numbersOnly && random.nextInt(10) == 0) {
-			String wildVal = random.nextBoolean() ? "wild" : "draw4";
-			return UnoCardItem.createCard("wild", wildVal, null);
-		}
-		String color = colors[random.nextInt(colors.length)];
 		if (numbersOnly) {
-			return UnoCardItem.createCard(color, String.valueOf(random.nextInt(10)), null);
+			String color = colors[random.nextInt(4)];
+			int num = random.nextInt(10);
+			return UnoCardItem.createCard(color, String.valueOf(num), null);
 		}
-		int roll = random.nextInt(13);
-		String value = switch (roll) {
-			case 10 -> "skip";
-			case 11 -> "reverse";
-			case 12 -> "draw2";
-			default -> String.valueOf(roll);
-		};
+
+		int r = random.nextInt(108);
+		if (r >= 100) {
+			// 100..103 = Wild, 104..107 = Wild +4
+			return UnoCardItem.createCard("wild", r < 104 ? "wild" : "draw4", null);
+		}
+
+		String color = colors[r / 25];
+		int idx = r % 25;
+		String value;
+		if (idx == 0) {
+			value = "0";
+		} else if (idx <= 18) {
+			value = String.valueOf(((idx - 1) / 2) + 1); // 1..9 (each twice)
+		} else if (idx <= 20) {
+			value = "skip";
+		} else if (idx <= 22) {
+			value = "reverse";
+		} else {
+			value = "draw2";
+		}
 		return UnoCardItem.createCard(color, value, null);
 	}
 }

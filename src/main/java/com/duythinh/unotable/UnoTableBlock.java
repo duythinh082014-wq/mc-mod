@@ -58,41 +58,57 @@ public class UnoTableBlock extends BlockWithEntity {
 
 		ItemStack held = player.getStackInHand(hand);
 
-		// Empty hand: Shift+Right-Click opens AI Bot difficulty menu; Right-Click draws 1 card
+		// Empty hand + Shift -> open AI Bot difficulty menu anytime
+		if (held.isEmpty() && player.isSneaking() && player instanceof ServerPlayerEntity serverPlayer) {
+			PacketByteBuf buf = PacketByteBufs.create();
+			buf.writeBlockPos(pos);
+			buf.writeInt(table.getBotDifficulty());
+			ServerPlayNetworking.send(serverPlayer, UnoTableMod.OPEN_BOT_MENU_PACKET, buf);
+			return ActionResult.SUCCESS;
+		}
+
+		// Turn lock while Bot is thinking/animating
+		if (table.isBotActive() && !table.isPlayerTurn()) {
+			player.sendMessage(Text.literal("Đang tới lượt Bot! Chờ chút nhé...").formatted(Formatting.YELLOW), true);
+			return ActionResult.FAIL;
+		}
+
+		// Empty hand -> draw 1 card; if playable, open Play-or-Keep GUI prompt!
 		if (held.isEmpty()) {
-			if (player.isSneaking() && player instanceof ServerPlayerEntity serverPlayer) {
-				PacketByteBuf buf = PacketByteBufs.create();
-				buf.writeBlockPos(pos);
-				buf.writeInt(table.getBotDifficulty());
-				ServerPlayNetworking.send(serverPlayer, UnoTableMod.OPEN_BOT_MENU_PACKET, buf);
+			ItemStack drawn = UnoTableMod.createRandomCard(world.random, false);
+			if (!player.getInventory().insertStack(drawn)) {
+				player.dropItem(drawn, false);
+			}
+			world.playSound(null, pos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.9f, 1.2f);
+
+			boolean isPlayable = isCardLegalOnTable(table, drawn);
+			if (isPlayable && player instanceof ServerPlayerEntity serverPlayer && table.getPendingDraw() == 0) {
+				table.setLastDrawnCard(drawn);
+				UnoTableBlockEntity.sendPrompt(serverPlayer, pos, "drawn_playable", drawn, 0);
 			} else {
-				ItemStack drawn = UnoTableMod.createRandomCard(world.random, false);
-				if (!player.getInventory().insertStack(drawn)) {
-					player.dropItem(drawn, false);
-				}
-				world.playSound(null, pos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.9f, 1.2f);
 				player.sendMessage(Text.literal("Đã rút: ").append(drawn.getName()), true);
 				if (table.isBotActive()) {
-					table.scheduleBotTurn(24);
+					table.startBotThinking(32);
 				}
 			}
 			return ActionResult.SUCCESS;
 		}
 
-		// Holding UNO Deck: start a new round
-		if (held.getItem() instanceof UnoDeckItem) {
+		// Holding UNO Deck -> start fresh round
+		if (held.getItem() instanceof UnoDeckItem && player instanceof ServerPlayerEntity serverPlayer) {
 			ItemStack starter = UnoTableMod.createRandomCard(world.random, true);
-			String starterColor = UnoCardItem.getEffectiveColor(starter);
-			float yaw = (world.random.nextFloat() - 0.5f) * 35.0f;
-			table.setTopCard(starter, starterColor, yaw);
+			float yaw = (world.random.nextFloat() - 0.5f) * 30.0f;
+			table.setTopCard(starter, UnoCardItem.getEffectiveColor(starter), yaw);
+			table.setPendingDraw(0);
+			table.setPlayerTurn(true);
+			table.setLastAction("Lá mở màn: " + UnoCardItem.formatShort(starter));
 			if (table.isBotActive()) {
-				table.startBotMatch(player, table.getBotDifficulty());
+				table.startBotMatch(serverPlayer, table.getBotDifficulty());
+				table.setTopCard(starter, UnoCardItem.getEffectiveColor(starter), yaw);
 			}
 			world.playSound(null, pos, SoundEvents.ENTITY_ITEM_FRAME_PLACE, SoundCategory.BLOCKS, 1.0f, 1.1f);
-			broadcastNearby(world, pos,
-					Text.literal("[UNO] Bắt đầu ván mới! Lá mở màn: ").formatted(Formatting.GOLD)
-							.append(starter.getName())
-			);
+			broadcastMajor(world, pos,
+					Text.literal("[UNO] Bắt đầu ván mới! Lá mở màn: ").formatted(Formatting.GOLD).append(starter.getName()));
 			return ActionResult.SUCCESS;
 		}
 
@@ -100,6 +116,22 @@ public class UnoTableBlock extends BlockWithEntity {
 		if (held.getItem() instanceof UnoCardItem) {
 			String playColor = UnoCardItem.getCardColor(held);
 			String playValue = UnoCardItem.getValue(held);
+
+			// Strict stacking rule check if pendingDraw > 0
+			if (table.getPendingDraw() > 0) {
+				String topVal = UnoCardItem.getValue(table.getTopCard());
+				boolean validCounter = ("draw2".equals(topVal) && ("draw2".equals(playValue) || "draw4".equals(playValue)))
+						|| ("draw4".equals(topVal) && "draw4".equals(playValue));
+				if (!validCounter) {
+					player.sendMessage(
+							Text.literal("Đang bị +" + table.getPendingDraw() + "! Phải chặn bằng "
+									+ ("draw4".equals(topVal) ? "+4" : "+2 / +4") + " hoặc tay không rút bài!")
+									.formatted(Formatting.RED, Formatting.BOLD),
+							true
+					);
+					return ActionResult.FAIL;
+				}
+			}
 
 			// Wild / Wild +4 -> open Color Picker GUI!
 			if ("wild".equals(playColor)) {
@@ -113,23 +145,19 @@ public class UnoTableBlock extends BlockWithEntity {
 				return ActionResult.SUCCESS;
 			}
 
-			// Validate regular card rule
-			if (table.hasCard()) {
+			if (!isCardLegalOnTable(table, held)) {
 				String activeColor = table.getActiveColor();
 				String topValue = UnoCardItem.getValue(table.getTopCard());
-				if (!playColor.equals(activeColor) && !playValue.equals(topValue)) {
-					player.sendMessage(
-							Text.literal("Không hợp lệ! Cần màu ")
-									.formatted(Formatting.RED)
-									.append(Text.literal(UnoCardItem.formatColorVi(activeColor))
-											.formatted(UnoCardItem.getFormatting(activeColor), Formatting.BOLD))
-									.append(Text.literal(" hoặc lá ").formatted(Formatting.RED))
-									.append(Text.literal(UnoCardItem.formatValueVi(topValue)).formatted(Formatting.WHITE, Formatting.BOLD)),
-							true
-					);
-					world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.7f, 0.7f);
-					return ActionResult.FAIL;
-				}
+				player.sendMessage(
+						Text.literal("Không hợp lệ! Cần màu ").formatted(Formatting.RED)
+								.append(Text.literal(UnoCardItem.formatColorVi(activeColor))
+										.formatted(UnoCardItem.getFormatting(activeColor), Formatting.BOLD))
+								.append(Text.literal(" hoặc lá ").formatted(Formatting.RED))
+								.append(Text.literal(UnoCardItem.formatValueVi(topValue)).formatted(Formatting.WHITE, Formatting.BOLD)),
+						true
+				);
+				world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.7f, 0.7f);
+				return ActionResult.FAIL;
 			}
 
 			ItemStack played = held.copy();
@@ -144,58 +172,98 @@ public class UnoTableBlock extends BlockWithEntity {
 		return ActionResult.PASS;
 	}
 
+	public static boolean isCardLegalOnTable(UnoTableBlockEntity table, ItemStack card) {
+		if (!table.hasCard()) return true;
+		String cColor = UnoCardItem.getCardColor(card);
+		String cVal = UnoCardItem.getValue(card);
+		String topVal = UnoCardItem.getValue(table.getTopCard());
+		if (table.getPendingDraw() > 0) {
+			if ("draw2".equals(topVal)) return "draw2".equals(cVal) || "draw4".equals(cVal);
+			if ("draw4".equals(topVal)) return "draw4".equals(cVal);
+			return false;
+		}
+		return "wild".equals(cColor) || cColor.equals(table.getActiveColor()) || cVal.equals(topVal);
+	}
+
 	public static void applyPlayerPlay(World world, BlockPos pos, UnoTableBlockEntity table, PlayerEntity player,
 									   ItemStack played, String activeColor, String playValue) {
-		float yaw = (world.random.nextFloat() - 0.5f) * 40.0f;
+		float yaw = (world.random.nextFloat() - 0.5f) * 38.0f;
 		table.setTopCard(played, activeColor, yaw);
 		world.playSound(null, pos, SoundEvents.ENTITY_ITEM_FRAME_PLACE, SoundCategory.BLOCKS, 1.0f, 1.0f + world.random.nextFloat() * 0.2f);
 
-		String suffix = "";
 		boolean skipBot = false;
+		String actionNote = "Bạn đánh: " + UnoCardItem.formatShort(played);
+
 		if ("draw2".equals(playValue)) {
-			if (table.isBotActive()) {
-				table.botDrawCards(2);
-				suffix = " (+2! Bot bị rút 2 lá!)";
-			} else {
-				suffix = " (+2! Người kế tiếp rút 2 lá!)";
-			}
+			table.setPendingDraw(table.getPendingDraw() + 2);
+			actionNote = "Cộng dồn +" + table.getPendingDraw() + "!";
 			world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.BLOCKS, 1.0f, 1.4f);
 		} else if ("draw4".equals(playValue)) {
-			if (table.isBotActive()) {
-				table.botDrawCards(4);
-				suffix = " (+4! Bot bị rút 4 lá!)";
-			} else {
-				suffix = " (+4! Người kế tiếp rút 4 lá!)";
-			}
+			table.setPendingDraw(table.getPendingDraw() + 4);
+			actionNote = "Cộng dồn +" + table.getPendingDraw() + "!";
 			world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.BLOCKS, 1.0f, 1.6f);
-		} else if ("skip".equals(playValue)) {
-			suffix = table.isBotActive() ? " (Cấm lượt Bot! Bạn đánh tiếp!)" : " (Cấm lượt!)";
+		} else if ("skip".equals(playValue) || "reverse".equals(playValue)) {
 			skipBot = true;
-		} else if ("reverse".equals(playValue)) {
-			suffix = table.isBotActive() ? " (Đảo chiều! Bạn đánh tiếp!)" : " (Đảo chiều!)";
-			skipBot = true;
+			actionNote = table.isBotActive() ? "Cấm lượt Bot! Tới lượt bạn!" : UnoCardItem.formatShort(played);
 		}
 
-		broadcastNearby(world, pos,
-				Text.literal("[UNO] " + player.getName().getString() + " đánh: ").formatted(Formatting.WHITE)
-						.append(played.getName())
-						.append(Text.literal(suffix).formatted(Formatting.GOLD))
-		);
+		table.setLastAction(actionNote);
+		player.sendMessage(Text.literal(actionNote).formatted(Formatting.GOLD), true);
 
 		int remaining = countPlayerUnoCards(player);
 		if (remaining == 1 && !player.getAbilities().creativeMode) {
-			broadcastNearby(world, pos,
+			broadcastMajor(world, pos,
 					Text.literal("⚠ [UNO] " + player.getName().getString() + " HÔ UNO! (Chỉ còn 1 lá!)").formatted(Formatting.YELLOW, Formatting.BOLD));
 		} else if (remaining == 0 && !player.getAbilities().creativeMode && table.isBotActive()) {
 			world.playSound(null, pos, SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.BLOCKS, 1.0f, 1.2f);
-			broadcastNearby(world, pos,
+			broadcastMajor(world, pos,
 					Text.literal("★ [UNO] CHÚC MỪNG " + player.getName().getString() + " ĐÃ CHIẾN THẮNG!").formatted(Formatting.GREEN, Formatting.BOLD));
+			table.setPendingDraw(0);
+			table.setPlayerTurn(true);
 			return;
 		}
 
-		if (table.isBotActive() && !skipBot) {
-			table.scheduleBotTurn(25);
+		if (table.isBotActive()) {
+			if (skipBot) {
+				table.setPlayerTurn(true);
+			} else {
+				table.startBotThinking(38); // ~1.9s realistic thinking pace!
+			}
 		}
+	}
+
+	public static int findCounterSlot(PlayerEntity player, String topVal) {
+		for (int i = 0; i < player.getInventory().size(); i++) {
+			ItemStack s = player.getInventory().getStack(i);
+			if (!(s.getItem() instanceof UnoCardItem)) continue;
+			String v = UnoCardItem.getValue(s);
+			if ("draw2".equals(topVal) && ("draw2".equals(v) || "draw4".equals(v))) return i;
+			if ("draw4".equals(topVal) && "draw4".equals(v)) return i;
+		}
+		return -1;
+	}
+
+	public static int findPlayableCardSlot(PlayerEntity player, UnoTableBlockEntity table, String col, String val) {
+		for (int i = 0; i < player.getInventory().size(); i++) {
+			ItemStack s = player.getInventory().getStack(i);
+			if (s.getItem() instanceof UnoCardItem && col.equals(UnoCardItem.getCardColor(s)) && val.equals(UnoCardItem.getValue(s))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	public static int findExactCardSlot(PlayerEntity player, ItemStack target) {
+		if (target.isEmpty()) return -1;
+		String tCol = UnoCardItem.getCardColor(target);
+		String tVal = UnoCardItem.getValue(target);
+		for (int i = 0; i < player.getInventory().size(); i++) {
+			ItemStack s = player.getInventory().getStack(i);
+			if (s.getItem() instanceof UnoCardItem && tCol.equals(UnoCardItem.getCardColor(s)) && tVal.equals(UnoCardItem.getValue(s))) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	public static int countPlayerUnoCards(PlayerEntity player) {
@@ -209,7 +277,7 @@ public class UnoTableBlock extends BlockWithEntity {
 		return total;
 	}
 
-	public static void broadcastNearby(World world, BlockPos pos, Text message) {
+	public static void broadcastMajor(World world, BlockPos pos, Text message) {
 		for (PlayerEntity p : world.getPlayers()) {
 			if (p.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 24 * 24) {
 				p.sendMessage(message, false);
