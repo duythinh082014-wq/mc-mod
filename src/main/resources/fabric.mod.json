@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "uno-table-mod",
+  "id": "harvardgates",
   "version": "${version}",
-  "name": "UNO Table Mod",
-  "description": "Big UNO card table with real card textures, Wild Color Picker GUI, and Solo AI Bot with 3 difficulties.",
+  "name": "Harvard Gates",
+  "description": "Modular 3D animated gates system for Minecraft Fabric 1.20.1, featuring the Harvard Johnston Gate.",
   "authors": [
-    "duythinh"
+    "Harvard Gates Mod"
   ],
   "license": "MIT",
+  "icon": "assets/harvardgates/textures/item/harvard_johnston_gate.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.duythinh.unotable.UnoTableMod"
+      "com.harvardgates.HarvardGatesMod"
     ],
     "client": [
-      "com.duythinh.unotable.UnoTableClient"
+      "com.harvardgates.HarvardGatesClient"
     ]
   },
   "depends": {

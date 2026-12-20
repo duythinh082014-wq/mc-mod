@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,open=false,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,open=false,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,open=true,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,open=true,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=east,open=false,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,open=false,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,open=true,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,open=true,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=south,open=false,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,open=false,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,open=true,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,open=true,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=west,open=false,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,open=false,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,open=true,part=left": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,open=true,part=right": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    }
+  }
+}
