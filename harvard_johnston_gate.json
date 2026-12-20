@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,index=0,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=1,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=2,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=3,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=east,index=0,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=1,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=2,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=3,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=south,index=0,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=1,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=2,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=3,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=west,index=0,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=1,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=2,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=3,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    }
+  }
+}

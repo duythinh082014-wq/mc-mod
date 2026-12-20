@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "harvardgates",
+  "version": "${version}",
+  "name": "Harvard Gates",
+  "description": "Grand modular 3D animated gates system for Minecraft Fabric 1.20.1, featuring the Harvard Johnston Gate.",
+  "authors": [
+    "Harvard Gates Mod"
+  ],
+  "license": "MIT",
+  "icon": "assets/harvardgates/textures/item/harvard_johnston_gate.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.harvardgates.HarvardGatesMod"
+    ],
+    "client": [
+      "com.harvardgates.HarvardGatesClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

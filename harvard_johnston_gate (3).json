@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvardgates:harvard_johnston_gate",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "harvardgates:harvard_johnston_gate",
+              "properties": {
+                "index": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}
