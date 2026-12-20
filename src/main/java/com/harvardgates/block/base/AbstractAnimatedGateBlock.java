@@ -19,7 +19,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
@@ -35,40 +35,45 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Base Block trừu tượng cho mọi loại cổng 3D có animation mở/đóng.
- * Để thêm cổng mới: kế thừa lớp này + AbstractGateBlockEntity + AbstractGateBlockEntityRenderer.
+ * Base Block trừu tượng cho hệ thống cổng 3D nhiều block (mặc định rộng 4 block thông thủy).
+ * Block INDEX = 0 là block neo duy nhất nắm giữ BlockEntity & render toàn bộ cổng + 2 cánh,
+ * triệt tiêu hoàn toàn lỗi lệch cánh hoặc vẽ trùng.
+ *
+ * Quy ước trục ngang chuẩn (đã kiểm chứng cả 4 hướng NORTH/SOUTH/EAST/WEST):
+ *   - facing = hướng cổng quay MẶT VỀ PHÍA NGƯỜI ĐẶT.
+ *   - spanDir = facing.rotateYCounterclockwise() (hướng sang PHẢI của người đứng nhìn cổng).
+ *   - Trong hệ tọa độ Renderer xoay -facing.asRotation(): trục +X cục bộ TRÙNG KHỚP với spanDir!
  */
 public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = Properties.OPEN;
-    public static final EnumProperty<GatePart> PART = EnumProperty.of("part", GatePart.class);
+    public static final IntProperty INDEX = IntProperty.of("index", 0, 3);
 
-    protected static final VoxelShape CLOSED_NORTH_SOUTH = Block.createCuboidShape(0.0, 0.0, 6.5, 16.0, 16.0, 9.5);
-    protected static final VoxelShape CLOSED_EAST_WEST = Block.createCuboidShape(6.5, 0.0, 0.0, 9.5, 16.0, 16.0);
+    // Hitbox khi ĐÓNG: cao 24px (1.5 block) để chặn người chơi và mob không nhảy qua được
+    protected static final VoxelShape CLOSED_NORTH_SOUTH = Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 24.0, 10.0);
+    protected static final VoxelShape CLOSED_EAST_WEST = Block.createCuboidShape(6.0, 0.0, 0.0, 10.0, 24.0, 16.0);
 
-    protected static final VoxelShape OPEN_OUTLINE_NORTH_LEFT = Block.createCuboidShape(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_NORTH_RIGHT = Block.createCuboidShape(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_SOUTH_LEFT = Block.createCuboidShape(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_SOUTH_RIGHT = Block.createCuboidShape(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_EAST_LEFT = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
-    protected static final VoxelShape OPEN_OUTLINE_EAST_RIGHT = Block.createCuboidShape(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_WEST_LEFT = Block.createCuboidShape(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
-    protected static final VoxelShape OPEN_OUTLINE_WEST_RIGHT = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
+    // Hitbox tương tác nhỏ sát bản lề khi cổng MỞ (CollisionShape vẫn là empty!)
+    protected static final VoxelShape OPEN_OUTLINE_Z_START = Block.createCuboidShape(0.0, 0.0, 0.0, 4.0, 16.0, 16.0);
+    protected static final VoxelShape OPEN_OUTLINE_Z_END = Block.createCuboidShape(12.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape OPEN_OUTLINE_X_START = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 4.0);
+    protected static final VoxelShape OPEN_OUTLINE_X_END = Block.createCuboidShape(0.0, 0.0, 12.0, 16.0, 16.0, 16.0);
 
     protected AbstractAnimatedGateBlock(Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState()
                 .with(FACING, Direction.NORTH)
                 .with(OPEN, false)
-                .with(PART, GatePart.LEFT));
+                .with(INDEX, 0));
     }
 
-    public boolean isDoubleGate() {
-        return true;
+    /** Chiều rộng thông thủy của cổng (mặc định 4 block, tối đa 4 với IntProperty 0..3). */
+    public int getGateWidth() {
+        return 4;
     }
 
     public int getTransitionDurationTicks() {
-        return 20;
+        return 22;
     }
 
     public float getMaxOpenAngle() {
@@ -87,7 +92,7 @@ public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, PART);
+        builder.add(FACING, OPEN, INDEX);
     }
 
     @Override
@@ -95,38 +100,53 @@ public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
         return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
+    /** Hướng chạy từ block INDEX=0 sang INDEX=width-1 (khớp tuyệt đối với trục +X trong Renderer). */
+    public static Direction getSpanDirection(Direction facing) {
+        return facing.rotateYCounterclockwise();
+    }
+
+    public BlockPos getAnchorPos(BlockPos pos, BlockState state) {
+        Direction spanDir = getSpanDirection(state.get(FACING));
+        int idx = state.get(INDEX);
+        return pos.offset(spanDir.getOpposite(), idx);
+    }
+
     @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
-        if (isDoubleGate()) {
-            BlockPos rightPos = ctx.getBlockPos().offset(facing.rotateYClockwise());
-            World world = ctx.getWorld();
-            if (!world.getBlockState(rightPos).canReplace(ctx) || !world.getWorldBorder().contains(rightPos)) {
+        Direction spanDir = getSpanDirection(facing);
+        World world = ctx.getWorld();
+        // Căn giữa cổng quanh block người chơi click (block click là INDEX = 1)
+        int clickIndex = getGateWidth() >= 3 ? 1 : 0;
+        BlockPos origin = ctx.getBlockPos().offset(spanDir.getOpposite(), clickIndex);
+
+        for (int i = 0; i < getGateWidth(); i++) {
+            BlockPos checkPos = origin.offset(spanDir, i);
+            if (!world.getBlockState(checkPos).canReplace(ctx) || !world.getWorldBorder().contains(checkPos)) {
                 return null;
             }
         }
         return this.getDefaultState()
                 .with(FACING, facing)
                 .with(OPEN, false)
-                .with(PART, GatePart.LEFT);
+                .with(INDEX, clickIndex);
     }
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         super.onPlaced(world, pos, state, placer, itemStack);
-        if (!world.isClient && isDoubleGate() && state.get(PART) == GatePart.LEFT) {
-            BlockPos rightPos = pos.offset(state.get(FACING).rotateYClockwise());
-            world.setBlockState(rightPos, state.with(PART, GatePart.RIGHT), Block.NOTIFY_ALL);
-        }
-    }
-
-    public BlockPos getPartnerPos(BlockPos pos, BlockState state) {
-        Direction facing = state.get(FACING);
-        if (state.get(PART) == GatePart.LEFT) {
-            return pos.offset(facing.rotateYClockwise());
-        } else {
-            return pos.offset(facing.rotateYCounterclockwise());
+        if (!world.isClient) {
+            Direction spanDir = getSpanDirection(state.get(FACING));
+            int placedIdx = state.get(INDEX);
+            BlockPos origin = pos.offset(spanDir.getOpposite(), placedIdx);
+            for (int i = 0; i < getGateWidth(); i++) {
+                if (i == placedIdx) {
+                    continue;
+                }
+                BlockPos targetPos = origin.offset(spanDir, i);
+                world.setBlockState(targetPos, state.with(INDEX, i), Block.NOTIFY_ALL);
+            }
         }
     }
 
@@ -137,51 +157,52 @@ public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
             return ActionResult.SUCCESS;
         }
 
-        BlockEntity be = world.getBlockEntity(pos);
+        BlockPos anchorPos = getAnchorPos(pos, state);
+        BlockEntity be = world.getBlockEntity(anchorPos);
         if (!(be instanceof AbstractGateBlockEntity gateBe)) {
             return ActionResult.PASS;
         }
 
-        BlockPos partnerPos = isDoubleGate() ? getPartnerPos(pos, state) : null;
-        AbstractGateBlockEntity partnerBe = null;
-        if (partnerPos != null) {
-            BlockEntity pbe = world.getBlockEntity(partnerPos);
-            if (pbe instanceof AbstractGateBlockEntity pGateBe) {
-                partnerBe = pGateBe;
-            }
-        }
-
         // Khóa spam click khi cổng đang chạy animation
-        if (gateBe.isAnimating() || (partnerBe != null && partnerBe.isAnimating())) {
+        if (gateBe.isAnimating()) {
             return ActionResult.CONSUME;
         }
 
-        boolean newOpen = !state.get(OPEN);
+        Direction facing = state.get(FACING);
+        Direction spanDir = getSpanDirection(facing);
+        boolean newOpen = !gateBe.isOpen();
 
-        world.setBlockState(pos, state.with(OPEN, newOpen), Block.NOTIFY_ALL);
-        gateBe.startTransition(newOpen);
-
-        if (partnerPos != null && partnerBe != null) {
-            BlockState partnerState = world.getBlockState(partnerPos);
-            if (partnerState.getBlock() == this) {
-                world.setBlockState(partnerPos, partnerState.with(OPEN, newOpen), Block.NOTIFY_ALL);
-                partnerBe.startTransition(newOpen);
+        // Cập nhật đồng bộ thuộc tính OPEN trên toàn bộ 4 block để va chạm mở/đóng tức thì
+        for (int i = 0; i < getGateWidth(); i++) {
+            BlockPos p = anchorPos.offset(spanDir, i);
+            BlockState s = world.getBlockState(p);
+            if (s.getBlock() == this) {
+                world.setBlockState(p, s.with(OPEN, newOpen), Block.NOTIFY_ALL);
             }
         }
 
-        world.playSound(null, pos, newOpen ? getOpenSound() : getCloseSound(),
-                SoundCategory.BLOCKS, 1.0f, newOpen ? 0.95f : 0.85f);
+        gateBe.startTransition(newOpen);
+
+        world.playSound(null, anchorPos.offset(spanDir, getGateWidth() / 2),
+                newOpen ? getOpenSound() : getCloseSound(),
+                SoundCategory.BLOCKS, 1.0f, newOpen ? 0.88f : 0.78f);
 
         return ActionResult.CONSUME;
     }
 
     @Override
     public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && isDoubleGate()) {
-            BlockPos partnerPos = getPartnerPos(pos, state);
-            BlockState partnerState = world.getBlockState(partnerPos);
-            if (partnerState.getBlock() == this && partnerState.get(PART) == state.get(PART).opposite()) {
-                world.setBlockState(partnerPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+        if (!world.isClient) {
+            BlockPos anchorPos = getAnchorPos(pos, state);
+            Direction spanDir = getSpanDirection(state.get(FACING));
+            for (int i = 0; i < getGateWidth(); i++) {
+                BlockPos p = anchorPos.offset(spanDir, i);
+                if (!p.equals(pos)) {
+                    BlockState s = world.getBlockState(p);
+                    if (s.getBlock() == this) {
+                        world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+                    }
+                }
             }
         }
         super.onBreak(world, pos, state, player);
@@ -192,28 +213,39 @@ public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
         if (state.get(OPEN)) {
             return VoxelShapes.empty();
         }
-        return getClosedShape(state.get(FACING));
+        Direction facing = state.get(FACING);
+        return (facing == Direction.NORTH || facing == Direction.SOUTH)
+                ? CLOSED_NORTH_SOUTH
+                : CLOSED_EAST_WEST;
     }
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         Direction facing = state.get(FACING);
         if (!state.get(OPEN)) {
-            return getClosedShape(facing);
+            return (facing == Direction.NORTH || facing == Direction.SOUTH)
+                    ? Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 16.0, 10.0)
+                    : Block.createCuboidShape(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
         }
-        GatePart part = state.get(PART);
-        return switch (facing) {
-            case SOUTH -> part == GatePart.LEFT ? OPEN_OUTLINE_SOUTH_LEFT : OPEN_OUTLINE_SOUTH_RIGHT;
-            case EAST -> part == GatePart.LEFT ? OPEN_OUTLINE_EAST_LEFT : OPEN_OUTLINE_EAST_RIGHT;
-            case WEST -> part == GatePart.LEFT ? OPEN_OUTLINE_WEST_LEFT : OPEN_OUTLINE_WEST_RIGHT;
-            default -> part == GatePart.LEFT ? OPEN_OUTLINE_NORTH_LEFT : OPEN_OUTLINE_NORTH_RIGHT;
-        };
-    }
-
-    protected VoxelShape getClosedShape(Direction facing) {
-        return (facing == Direction.NORTH || facing == Direction.SOUTH)
-                ? CLOSED_NORTH_SOUTH
-                : CLOSED_EAST_WEST;
+        int idx = state.get(INDEX);
+        // Khi cổng mở, để lại dải outline dọc 2 bên cạnh bản lề để dễ click đóng lại
+        if (idx == 0) {
+            return switch (facing) {
+                case SOUTH -> OPEN_OUTLINE_Z_START;
+                case NORTH -> OPEN_OUTLINE_Z_END;
+                case WEST -> OPEN_OUTLINE_X_START;
+                default -> OPEN_OUTLINE_X_END;
+            };
+        }
+        if (idx == getGateWidth() - 1) {
+            return switch (facing) {
+                case SOUTH -> OPEN_OUTLINE_Z_END;
+                case NORTH -> OPEN_OUTLINE_Z_START;
+                case WEST -> OPEN_OUTLINE_X_END;
+                default -> OPEN_OUTLINE_X_START;
+            };
+        }
+        return VoxelShapes.empty();
     }
 
     @Override
@@ -229,6 +261,6 @@ public abstract class AbstractAnimatedGateBlock extends BlockWithEntity {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return checkType(type, getGateBlockEntityType(), AbstractGateBlockEntity::tick);
+        return state.get(INDEX) == 0 ? checkType(type, getGateBlockEntityType(), AbstractGateBlockEntity::tick) : null;
     }
 }

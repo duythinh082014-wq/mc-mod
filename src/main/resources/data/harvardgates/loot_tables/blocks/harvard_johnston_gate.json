@@ -12,7 +12,7 @@
               "condition": "minecraft:block_state_property",
               "block": "harvardgates:harvard_johnston_gate",
               "properties": {
-                "part": "left"
+                "index": "0"
               }
             }
           ]

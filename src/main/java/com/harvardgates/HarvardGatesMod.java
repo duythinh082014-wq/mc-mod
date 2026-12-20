@@ -17,7 +17,7 @@ public class HarvardGatesMod implements ModInitializer {
         ModBlocks.registerModBlocks();
         ModBlockEntities.registerBlockEntities();
         ModItemGroups.registerItemGroups();
-        LOGGER.info("Initialized {} successfully!", MOD_ID);
+        LOGGER.info("Initialized {} v1.2.0!", MOD_ID);
     }
 
     public static Identifier id(String path) {

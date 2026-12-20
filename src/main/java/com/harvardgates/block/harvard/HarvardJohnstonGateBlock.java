@@ -15,8 +15,13 @@ public class HarvardJohnstonGateBlock extends AbstractAnimatedGateBlock {
     }
 
     @Override
+    public int getGateWidth() {
+        return 4;
+    }
+
+    @Override
     public int getTransitionDurationTicks() {
-        return 20;
+        return 22;
     }
 
     @Override
@@ -32,6 +37,7 @@ public class HarvardJohnstonGateBlock extends AbstractAnimatedGateBlock {
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new HarvardJohnstonGateBlockEntity(pos, state);
+        // Chỉ block INDEX=0 (block neo) cần tạo BlockEntity để tránh vẽ trùng
+        return state.get(INDEX) == 0 ? new HarvardJohnstonGateBlockEntity(pos, state) : null;
     }
 }

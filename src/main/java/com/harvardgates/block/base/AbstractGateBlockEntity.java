@@ -14,17 +14,16 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Base BlockEntity quản lý trạng thái mở/đóng, khóa chống spam click (animating),
- * thời gian chuyển động và nội suy góc xoay mượt (ease-in-out cubic).
+ * Base BlockEntity đặt tại block neo (INDEX = 0) của cổng.
+ * Quản lý trạng thái mở/đóng, khóa spam click, đồng bộ Server ↔ Client và nội suy ease-in-out cubic.
  */
 public abstract class AbstractGateBlockEntity extends BlockEntity {
     private boolean open = false;
     private boolean animating = false;
     private int animationTicks = 0;
-    private int durationTicks = 20;     // Mặc định 1.0 giây (20 tick)
-    private float maxOpenAngle = 90.0f; // Mặc định 90 độ
+    private int durationTicks = 22;     // 1.1 giây mặc định
+    private float maxOpenAngle = 90.0f; // 90 độ mặc định
 
-    // Nội suy mượt giữa các frame trên Client
     private float prevProgress = 0.0f;
     private float progress = 0.0f;
 

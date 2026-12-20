@@ -7,6 +7,6 @@ import net.minecraft.util.math.BlockPos;
 
 public class HarvardJohnstonGateBlockEntity extends AbstractGateBlockEntity {
     public HarvardJohnstonGateBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.HARVARD_JOHNSTON_GATE_BE, pos, state, 20, 90.0f);
+        super(ModBlockEntities.HARVARD_JOHNSTON_GATE_BE, pos, state, 22, 90.0f);
     }
 }

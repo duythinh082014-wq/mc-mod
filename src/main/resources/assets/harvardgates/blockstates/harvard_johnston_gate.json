@@ -1,66 +1,130 @@
 {
   "variants": {
-    "facing=north,open=false,part=left": {
+    "facing=north,index=0,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 0
     },
-    "facing=north,open=false,part=right": {
+    "facing=north,index=1,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 0
     },
-    "facing=north,open=true,part=left": {
+    "facing=north,index=2,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 0
     },
-    "facing=north,open=true,part=right": {
+    "facing=north,index=3,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 0
     },
-    "facing=east,open=false,part=left": {
+    "facing=north,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=north,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 0
+    },
+    "facing=east,index=0,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 90
     },
-    "facing=east,open=false,part=right": {
+    "facing=east,index=1,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 90
     },
-    "facing=east,open=true,part=left": {
+    "facing=east,index=2,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 90
     },
-    "facing=east,open=true,part=right": {
+    "facing=east,index=3,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 90
     },
-    "facing=south,open=false,part=left": {
+    "facing=east,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=east,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 90
+    },
+    "facing=south,index=0,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 180
     },
-    "facing=south,open=false,part=right": {
+    "facing=south,index=1,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 180
     },
-    "facing=south,open=true,part=left": {
+    "facing=south,index=2,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 180
     },
-    "facing=south,open=true,part=right": {
+    "facing=south,index=3,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 180
     },
-    "facing=west,open=false,part=left": {
+    "facing=south,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=south,index=3,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 180
+    },
+    "facing=west,index=0,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 270
     },
-    "facing=west,open=false,part=right": {
+    "facing=west,index=1,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 270
     },
-    "facing=west,open=true,part=left": {
+    "facing=west,index=2,open=false": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 270
     },
-    "facing=west,open=true,part=right": {
+    "facing=west,index=3,open=false": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=0,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=1,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=2,open=true": {
+      "model": "harvardgates:block/harvard_johnston_gate",
+      "y": 270
+    },
+    "facing=west,index=3,open=true": {
       "model": "harvardgates:block/harvard_johnston_gate",
       "y": 270
     }
